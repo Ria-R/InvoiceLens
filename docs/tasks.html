@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InvoiceLens Tasks and Scoring</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <nav class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="./index.html">InvoiceLens Demo</a>
+        <div class="nav-links">
+          <a href="index.html">Home Demo</a>
+          <a href="tasks.html">Tasks & Scoring</a>
+          <a href="blog.html">One-page Blog</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <section class="hero">
+        <span class="badge">Environment Explainability</span>
+        <h1>Tasks, actions, and scoring in one view</h1>
+        <p>
+          This page explains what the agent sees, what it can do, and how the grader evaluates each
+          episode.
+        </p>
+      </section>
+
+      <section class="section-card">
+        <h2>Task structure</h2>
+        <p>
+          InvoiceLens contains 12 canonical tasks and 10 hard tasks (22 total). Tasks cover clean
+          matches, duplicates, price mismatches, policy violations, and false-positive traps.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Slice</th>
+              <th>Count</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Canonical</td>
+              <td>12</td>
+              <td>Core AP exception patterns and expected policy decisions</td>
+            </tr>
+            <tr>
+              <td>Hard</td>
+              <td>10</td>
+              <td>Ambiguous edge cases, traps, and deeper multi-document reasoning</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section-card">
+        <h2>Action space</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Investigation</td>
+              <td>
+                inspect_invoice_line_items, inspect_purchase_order, inspect_goods_receipt_note,
+                inspect_vendor_profile, inspect_policy_rules, check_for_duplicate_invoice,
+                compare_quantity, compare_price, compare_totals, summarize_findings
+              </td>
+            </tr>
+            <tr>
+              <td>Proposal</td>
+              <td>propose_exception_type</td>
+            </tr>
+            <tr>
+              <td>Terminal</td>
+              <td>submit_final_resolution</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section-card">
+        <h2>Deterministic grader components</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Weight</th>
+              <th>Interpretation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Decision correctness</td><td>0.35</td><td>Final decision aligns with task ground truth</td></tr>
+            <tr><td>Exception type</td><td>0.20</td><td>Correct classification of issue type</td></tr>
+            <tr><td>Evidence sufficiency</td><td>0.15</td><td>Appropriate documents/actions were used</td></tr>
+            <tr><td>Investigation quality</td><td>0.10</td><td>Depth and quality of exploration</td></tr>
+            <tr><td>Explanation quality</td><td>0.10</td><td>Clear, policy-aware reasoning in resolution</td></tr>
+            <tr><td>Efficiency</td><td>0.10</td><td>Avoids wasted steps and timeouts</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section-card">
+        <h2>Baseline vs trained snapshot</h2>
+        <img
+          src="./assets/img/sft_comparison_summary.png"
+          alt="Comparison chart baseline vs trained"
+          style="width: 100%; border-radius: 12px; border: 1px solid var(--border)"
+        />
+        <p>
+          The key transition is from endless investigation loops (baseline) to timely evidence-backed
+          submissions (trained SFT checkpoints).
+        </p>
+      </section>
+
+      <section class="section-card">
+        <h2>Round 2 progression curves</h2>
+        <p>
+          These curves show how warm-starting GRPO from SFT improves holdout quality, with the best
+          checkpoint at iteration 2.
+        </p>
+        <div class="plot-grid">
+          <article class="plot-card">
+            <img src="./assets/img/round2_progression_success_steps.png" alt="Success and steps progression" />
+            <div class="caption">Success rate and steps across baseline, SFT, and GRPO.</div>
+          </article>
+          <article class="plot-card">
+            <img src="./assets/img/round2_sft_training_loss_log.png" alt="SFT training loss log scale" />
+            <div class="caption">SFT training convergence curves on log scale.</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <h2>Artifact links</h2>
+        <div class="demo-controls">
+          <a class="btn" data-repo-link  >GitHub Repo</a>
+          <a class="btn" data-space-link  >Environment Space</a>
+          <a class="btn" data-code-link  >Training Code Hub Repo</a>
+          <a class="btn" data-readme-link  >Project README</a>
+          <a class="btn" data-blog-link  >Project BLOG.md</a>
+        </div>
+      </section>
+
+      <p class="footer">
+        Built by <strong>Madhuria Rudra</strong> ·
+        LinkedIn ·
+        GitHub
+      </p>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+  </html>

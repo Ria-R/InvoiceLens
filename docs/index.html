@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InvoiceLens Demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <nav class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="./index.html">InvoiceLens Demo</a>
+        <div class="nav-links">
+          <a href="index.html">Home Demo</a>
+          <a href="tasks.html">Tasks & Scoring</a>
+          <a href="blog.html">One-page Blog</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <section class="hero">
+        <span class="badge">OpenEnv Round 2 Demo</span>
+        <h1>The case starts with uncertainty and ends with a decision</h1>
+        <p>
+          InvoiceLens is a story-driven AP investigation demo. Follow a case from raw documents,
+          through policy checks, to final resolution and see how training changes behavior.
+        </p>
+        <div class="demo-controls">
+          <a class="btn" data-repo-link  >Open GitHub Repo</a>
+          <a class="btn" data-space-link  >Open Environment Space</a>
+          <a class="btn" data-code-link  >Open Code Repo</a>
+          <a class="btn" data-sft-v5c-link  >Best SFT Adapter (v5c)</a>
+          <a class="btn" data-sft-v5d-link  >Best Checkpoint (v5d)</a>
+        </div>
+      </section>
+
+      <section class="card-grid">
+        <article class="metric-card">
+          <div class="label">Local baseline score</div>
+          <div class="value" id="baselineScore">-</div>
+        </article>
+        <article class="metric-card">
+          <div class="label">Best SFT score</div>
+          <div class="value" id="bestScore">-</div>
+        </article>
+        <article class="metric-card">
+          <div class="label">Peak success rate</div>
+          <div class="value" id="successRate">-</div>
+        </article>
+        <article class="metric-card">
+          <div class="label">Improvement</div>
+          <div class="value" id="multiplier">-</div>
+        </article>
+      </section>
+
+      <section class="section-card">
+        <h2>Case narrative demo</h2>
+        <p>
+          Switch between cases. Each case shows the evidence packet, policy signal, and how the
+          baseline agent differs from the trained policy.
+        </p>
+        <div class="demo-controls">
+          <button id="prevCase">Previous case</button>
+          <button id="nextCase">Next case</button>
+          <span class="badge" id="caseTitle">Loading...</span>
+        </div>
+        <p class="story-hook" id="caseHook"></p>
+        <div class="policy-box">
+          <strong>Policy focus:</strong> <span id="policyRule"></span>
+        </div>
+        <div class="doc-gallery" id="docGallery"></div>
+        <p id="caseSummary"></p>
+        <div class="split">
+          <article class="section-card">
+            <h3>Baseline action sequence (untrained)</h3>
+            <p>Tends to investigate repeatedly and timeout at 12 steps.</p>
+            <ol class="actions" id="baselineList"></ol>
+          </article>
+          <article class="section-card">
+            <h3>Trained action sequence (SFT)</h3>
+            <p>Investigates quickly, then reaches `submit_final_resolution` in 3-5 steps.</p>
+            <ol class="actions" id="trainedList"></ol>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <h2>Why this demo matters</h2>
+        <p>
+          The baseline often investigates without closure. The trained policy learns to collect
+          sufficient evidence and submit a grounded decision in fewer steps.
+        </p>
+        <div class="story-steps">
+          <div class="story-step"><span>1</span><div>Read invoice, PO, GRN, and policy context</div></div>
+          <div class="story-step"><span>2</span><div>Investigate only what changes the decision</div></div>
+          <div class="story-step"><span>3</span><div>Submit `submit_final_resolution` with evidence</div></div>
+          <div class="story-step"><span>4</span><div>Receive deterministic grader score across 6 criteria</div></div>
+        </div>
+        <div class="demo-controls">
+          <a class="btn" href="./tasks.html">Open tasks and scoring breakdown</a>
+          <a class="btn" href="./blog.html">Read full training story</a>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <h2>Agent walkthrough simulator (easy, medium, hard)</h2>
+        <p>
+          Step through one representative case per difficulty and see exactly how the trained agent
+          reads documents, uses tools, and lands on the final decision.
+        </p>
+        <div class="demo-controls">
+          <button id="prevSimCase">Previous case</button>
+          <button id="nextSimCase">Next case</button>
+          <button id="nextSimStep">Next step</button>
+          <button id="toggleSimAutoplay">Auto-play</button>
+          <span class="badge" id="simCaseTitle">Loading simulator...</span>
+          <span class="badge" id="simStepProgress">Step 0/0</span>
+        </div>
+        <div class="policy-box"><strong>Goal:</strong> <span id="simGoal"></span></div>
+        <div class="sim-layout">
+          <article class="section-card">
+            <h3>Current step</h3>
+            <p class="sim-step-head" id="simStepHead"></p>
+            <p><strong>Reads:</strong> <span id="simReads"></span></p>
+            <p><strong>Tool:</strong> <code id="simTool"></code></p>
+            <p id="simResult"></p>
+          </article>
+          <article class="section-card">
+            <h3>Action trace</h3>
+            <ol class="actions" id="simTrace"></ol>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <h2>Training progression dashboard</h2>
+        <p>
+          This is the full journey from local baseline to submit-focused SFT and then warm-started
+          GRPO. The best GRPO checkpoint appears at iteration 2.
+        </p>
+        <div class="plot-grid">
+          <article class="plot-card">
+            <img src="./assets/img/round2_progression_eval_score.png" alt="Baseline SFT GRPO score progression" />
+            <div class="caption">Score progression: baseline → SFT → GRPO.</div>
+          </article>
+          <article class="plot-card">
+            <img src="./assets/img/round2_stage_comparison.png" alt="Stage comparison chart" />
+            <div class="caption">Stage snapshot for score, success rate, and steps.</div>
+          </article>
+          <article class="plot-card">
+            <img src="./assets/img/round2_grpo_training_signals.png" alt="GRPO training signals" />
+            <div class="caption">GRPO signal trends across task updates.</div>
+          </article>
+          <article class="plot-card">
+            <img src="./assets/img/round2_grpo_loss_components_log.png" alt="GRPO loss components" />
+            <div class="caption">GRPO policy and KL loss components (log scale).</div>
+          </article>
+        </div>
+      </section>
+
+      <p class="footer">
+        Built by <strong>Madhuria Rudra</strong> ·
+        LinkedIn ·
+        GitHub
+      </p>
+      <p class="footer"><code id="appError"></code></p>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+  </html>
