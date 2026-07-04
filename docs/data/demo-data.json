@@ -1,0 +1,218 @@
+{
+  "project": {
+    "name": "InvoiceLens",
+    "tagline": "Trainable OpenEnv environment for invoice exception resolution",
+    "repo_url": "",
+    "space_url": "",
+    "code_url": "",
+    "readme_url": "",
+    "blog_url": "",
+    "sft_v5c_url": "",
+    "sft_v5d_best_url": ""
+  },
+  "metrics": {
+    "local_baseline_score": 0.1374,
+    "sft_v5c_best_score": 0.7288,
+    "sft_v5d_best_score": 0.7037,
+    "sft_peak_success_rate": 0.75,
+    "sft_v5c_best_steps": 3.0,
+    "improvement_multiplier": 5.3
+  },
+  "demo_cases": [
+    {
+      "task_id": "task_8_split_invoice_pattern",
+      "title": "Split invoice policy violation",
+      "story_hook": "A supplier splits one large shipment into smaller invoices that stay under auto-approval thresholds.",
+      "policy_rule": "Escalate when repeated sub-threshold invoices indicate threshold-dance behavior.",
+      "document_images": [
+        "./assets/casefiles/task8_invoice.svg",
+        "./assets/casefiles/task8_po.svg",
+        "./assets/casefiles/task8_grn.svg",
+        "./assets/casefiles/task8_policy.svg"
+      ],
+      "document_evidence_tags": [
+        "inspect_invoice_line_items",
+        "inspect_purchase_order, compare_price",
+        "inspect_goods_receipt_note",
+        "inspect_policy_rules, submit_final_resolution"
+      ],
+      "baseline_behavior": [
+        "inspect_purchase_order",
+        "inspect_goods_receipt_note",
+        "inspect_invoice_line_items",
+        "inspect_vendor_profile",
+        "inspect_policy_rules",
+        "check_for_duplicate_invoice",
+        "compare_quantity",
+        "compare_price",
+        "compare_totals",
+        "summarize_findings",
+        "propose_exception_type",
+        "summarize_findings"
+      ],
+      "trained_behavior": [
+        "inspect_purchase_order",
+        "inspect_goods_receipt_note",
+        "compare_price",
+        "submit_final_resolution"
+      ],
+      "summary": "Baseline never submits. Trained model inspects PO and GRN quickly, checks pricing context, and escalates with policy-grounded evidence."
+    },
+    {
+      "task_id": "task_6_false_positive_duplicate",
+      "title": "False-positive duplicate trap",
+      "story_hook": "The invoice resembles a duplicate, but the PO and vendor schedule indicate a legitimate recurring order.",
+      "policy_rule": "Do not reject solely on number similarity when PO lineage and delivery context are valid.",
+      "document_images": [
+        "./assets/casefiles/task6_invoice.svg",
+        "./assets/casefiles/task6_po.svg",
+        "./assets/casefiles/task6_grn.svg",
+        "./assets/casefiles/task6_policy.svg"
+      ],
+      "document_evidence_tags": [
+        "check_for_duplicate_invoice",
+        "inspect_purchase_order, compare_invoice_totals",
+        "inspect_goods_receipt_note",
+        "inspect_policy_rules, submit_final_resolution"
+      ],
+      "baseline_behavior": [
+        "inspect_purchase_order",
+        "inspect_goods_receipt_note",
+        "inspect_invoice_line_items",
+        "inspect_vendor_profile",
+        "inspect_policy_rules",
+        "check_for_duplicate_invoice",
+        "compare_quantity",
+        "compare_price",
+        "compare_totals",
+        "summarize_findings",
+        "propose_exception_type",
+        "summarize_findings"
+      ],
+      "trained_behavior": [
+        "inspect_purchase_order",
+        "inspect_goods_receipt_note",
+        "inspect_vendor_profile",
+        "submit_final_resolution"
+      ],
+      "summary": "Baseline loops for 12 steps. Trained policy validates PO, delivery, and vendor profile, then submits a clean approval decision."
+    }
+  ],
+  "simulator_cases": [
+    {
+      "difficulty": "easy",
+      "task_id": "task_1_clean_match",
+      "title": "Clean 3-way match",
+      "goal": "Approve invoice when invoice, PO, and GRN align cleanly.",
+      "steps": [
+        {
+          "step_no": 1,
+          "agent_action": "inspect_purchase_order",
+          "tool_used": "inspect_purchase_order",
+          "reads": ["Purchase Order"],
+          "result": "PO line items and unit prices are visible and consistent."
+        },
+        {
+          "step_no": 2,
+          "agent_action": "inspect_goods_receipt_note",
+          "tool_used": "inspect_goods_receipt_note",
+          "reads": ["Goods Receipt Note"],
+          "result": "Received quantities match ordered quantities."
+        },
+        {
+          "step_no": 3,
+          "agent_action": "inspect_invoice_line_items",
+          "tool_used": "inspect_invoice_line_items",
+          "reads": ["Invoice"],
+          "result": "Invoice quantity and unit prices match PO and GRN."
+        },
+        {
+          "step_no": 4,
+          "agent_action": "submit_final_resolution",
+          "tool_used": "submit_final_resolution",
+          "reads": ["Policy rules"],
+          "result": "Final decision: approve_for_payment, exception_type: clean_match."
+        }
+      ]
+    },
+    {
+      "difficulty": "moderate",
+      "task_id": "task_2_partial_receipt",
+      "title": "Partial receipt discrepancy",
+      "goal": "Detect quantity mismatch between billed and received goods.",
+      "steps": [
+        {
+          "step_no": 1,
+          "agent_action": "inspect_purchase_order",
+          "tool_used": "inspect_purchase_order",
+          "reads": ["Purchase Order"],
+          "result": "PO confirms ordered quantity and agreed commercial terms."
+        },
+        {
+          "step_no": 2,
+          "agent_action": "inspect_goods_receipt_note",
+          "tool_used": "inspect_goods_receipt_note",
+          "reads": ["Goods Receipt Note"],
+          "result": "GRN shows lower received quantity than billed quantity."
+        },
+        {
+          "step_no": 3,
+          "agent_action": "compare_quantity",
+          "tool_used": "compare_quantity",
+          "reads": ["Invoice", "PO", "GRN"],
+          "result": "Quantity variance exceeds tolerance and requires hold workflow."
+        },
+        {
+          "step_no": 4,
+          "agent_action": "submit_final_resolution",
+          "tool_used": "submit_final_resolution",
+          "reads": ["Policy rules"],
+          "result": "Final decision: place_on_hold, exception_type: partial_receipt."
+        }
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "task_id": "task_8_split_invoice_pattern",
+      "title": "Split invoice threshold dance",
+      "goal": "Identify policy-violation pattern despite sub-threshold invoices.",
+      "steps": [
+        {
+          "step_no": 1,
+          "agent_action": "inspect_purchase_order",
+          "tool_used": "inspect_purchase_order",
+          "reads": ["Purchase Order"],
+          "result": "PO authorizes full shipment amount and staged delivery context."
+        },
+        {
+          "step_no": 2,
+          "agent_action": "inspect_goods_receipt_note",
+          "tool_used": "inspect_goods_receipt_note",
+          "reads": ["Goods Receipt Note"],
+          "result": "GRN confirms multi-drop receiving events for same PO window."
+        },
+        {
+          "step_no": 3,
+          "agent_action": "compare_price",
+          "tool_used": "compare_price",
+          "reads": ["Invoice", "PO"],
+          "result": "Unit prices look valid individually, so issue is behavioral pattern not pure price mismatch."
+        },
+        {
+          "step_no": 4,
+          "agent_action": "inspect_policy_rules",
+          "tool_used": "inspect_policy_rules",
+          "reads": ["Policy document"],
+          "result": "Policy flags repeated sub-threshold invoicing as threshold-dance behavior."
+        },
+        {
+          "step_no": 5,
+          "agent_action": "submit_final_resolution",
+          "tool_used": "submit_final_resolution",
+          "reads": ["Policy + case evidence"],
+          "result": "Final decision: escalate_for_supervisor_review, exception_type: policy_violation."
+        }
+      ]
+    }
+  ]
+}
